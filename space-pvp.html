@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Космо-Арена PvP 3.0: Неоновый Флот</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rubik:wght@400;600;800&display=swap');
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #131b3a 0%, #070a17 65%, #03040a 100%);
+      color: #ffffff;
+      font-family: 'Rubik', Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    body.in-battle {
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    #lobbyScreen {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-box {
+      text-align: center;
+      background: rgba(20, 30, 65, 0.72);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 0 25px rgba(0, 229, 255, 0.15);
+    }
+
+    .game-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 24px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #00f5d4, #00bbf9, #f15bb5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0 0 6px;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #9ec5fe;
+      margin: 0;
+    }
+
+    .card {
+      background: rgba(16, 24, 52, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #00f5d4;
+      margin: 0 0 10px;
+      letter-spacing: 0.6px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      flex: 1 1 90px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #d8e2ff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .chip-btn.active {
+      background: linear-gradient(135deg, #00bbf9, #0077b6);
+      border-color: #90e0ef;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(0, 187, 249, 0.45);
+    }
+
+    .ships-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+    }
+
+    .ship-card {
+      background: rgba(10, 16, 36, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 11px;
+      cursor: pointer;
+      text-align: left;
+      color: #fff;
+      font-family: inherit;
+    }
+
+    .ship-card.active {
+      border-color: #00f5d4;
+      background: rgba(0, 245, 212, 0.12);
+      box-shadow: 0 0 16px rgba(0, 245, 212, 0.25);
+    }
+
+    .ship-name { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+    .ship-desc { font-size: 11px; color: #a9bcd0; line-height: 1.35; }
+
+    .teams-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .team-col {
+      background: rgba(8, 12, 28, 0.75);
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .team-col.blue { border-color: rgba(0, 187, 249, 0.5); }
+    .team-col.red { border-color: rgba(241, 91, 181, 0.5); }
+
+    .slot {
+      font-size: 12px;
+      padding: 6px 8px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 8px;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .net-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      flex: 1 1 130px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 245, 212, 0.4);
+      background: rgba(5, 10, 24, 0.9);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .action-btn {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00f5d4, #00bbf9);
+      color: #04101e;
+      box-shadow: 0 4px 18px rgba(0, 245, 212, 0.35);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #7209b7, #f15bb5);
+    }
+
+    .btn-dark {
+      background: rgba(255,255,255,0.12);
+    }
+
+    .start-big {
+      width: 100%;
+      padding: 16px;
+      font-size: 17px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #00f5d4, #00bbf9, #f15bb5);
+      color: #050b18;
+      font-weight: 900;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 25px rgba(0, 187, 249, 0.45);
+    }
+
+    #statusText {
+      font-size: 12px;
+      color: #ffd166;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    /* ЭКРАН БОЯ */
+    #battleScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #040610;
+      z-index: 50;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud-top {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .score-pill {
+      background: rgba(10, 16, 36, 0.82);
+      border: 1px solid rgba(0, 245, 212, 0.45);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 0 15px rgba(0,0,0,0.6);
+    }
+
+    .exit-btn {
+      pointer-events: auto;
+      background: rgba(230, 57, 70, 0.85);
+      border: none;
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* СЕНСОРНОЕ УПРАВЛЕНИЕ КАК В STANDOFF */
+    #joyZone {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(0, 245, 212, 0.35);
+      z-index: 65;
+      touch-action: none;
+    }
+
+    #joyStick {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #00f5d4, #0077b6);
+      left: 35px;
+      top: 35px;
+      box-shadow: 0 0 15px rgba(0, 245, 212, 0.6);
+      pointer-events: none;
+    }
+
+    .right-controls {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 155px;
+      height: 155px;
+      z-index: 65;
+      pointer-events: none;
+    }
+
+    .fire-btn {
+      pointer-events: auto;
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      border: 3px solid #ff9e00;
+      background: radial-gradient(circle, rgba(255, 84, 0, 0.85), rgba(180, 20, 40, 0.9));
+      color: #fff;
+      font-size: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 22px rgba(255, 84, 0, 0.55);
+      touch-action: none;
+    }
+
+    .skill-btn {
+      pointer-events: auto;
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid #00f5d4;
+      background: radial-gradient(circle, rgba(0, 187, 249, 0.88), rgba(58, 12, 163, 0.92));
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.5);
+      touch-action: none;
+    }
+
+    /* ОВЕРЛЕЙ ПОВОРОТА ЭКРАНА НА 2.5 СЕК */
+    #rotateOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 22, 0.94);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .phone-anim {
+      font-size: 64px;
+      animation: tiltPhone 1.2s ease-in-out infinite alternate;
+      margin-bottom: 14px;
+    }
+
+    @keyframes tiltPhone {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(-90deg); }
+    }
+
+    #roundBanner {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(10, 16, 40, 0.94);
+      border: 2px solid #00f5d4;
+      border-radius: 20px;
+      padding: 22px 28px;
+      text-align: center;
+      z-index: 90;
+      box-shadow: 0 0 35px rgba(0, 245, 212, 0.45);
+    }
+  </style>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+
+<div id="lobbyScreen">
+  <div class="header-box">
+    <h1 class="game-title">КОСМО-АРЕНА PvP 3.0</h1>
+    <p class="subtitle">Неоновый флот • Выбери режим, корабль и сразись с друзьями или ботами</p>
+  </div>
+
+  <div class="card">
+    <div class="section-title">1. Режим боя</div>
+    <div class="btn-row" id="modeRow">
+      <button class="chip-btn active" data-mode="1">1 на 1</button>
+      <button class="chip-btn" data-mode="2">2 на 2</button>
+      <button class="chip-btn" data-mode="3">3 на 3</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">2. Матч по раундам</div>
+    <div class="btn-row" id="roundsRow">
+      <button class="chip-btn" data-win="1">До 1 победы</button>
+      <button class="chip-btn active" data-win="3">До 3 побед</button>
+      <button class="chip-btn" data-win="5">До 5 побед</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">3. Выбери класс корабля</div>
+    <div class="ships-grid" id="shipsGrid">
+      <button class="ship-card active" data-ship="assault">
+        <div class="ship-name">🚀 Штурмовик</div>
+        <div class="ship-desc">HP: 110 • Быстрый лазер<br>⚡ Способность: Гипер-рывок</div>
+      </button>
+      <button class="ship-card" data-ship="tank">
+        <div class="ship-name">🛡️ Дредноут</div>
+        <div class="ship-desc">HP: 180 • Мощная плазма<br>⚡ Способность: Энерго-купол</div>
+      </button>
+      <button class="ship-card" data-ship="sniper">
+        <div class="ship-name">🎯 Снайпер</div>
+        <div class="ship-desc">HP: 90 • Дальний выстрел<br>⚡ Способность: Рельсотрон</div>
+      </button>
+      <button class="ship-card" data-ship="bomber">
+        <div class="ship-name">🔥 Подрывник</div>
+        <div class="ship-desc">HP: 120 • Тройной веер<br>⚡ Способность: Минное поле</div>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">4. Состав команд</div>
+    <div class="teams-box">
+      <div class="team-col blue">
+        <b style="color:#00bbf9;font-size:13px;">🔵 Синий флот</b>
+        <div id="blueList"></div>
+      </div>
+      <div class="team-col red">
+        <b style="color:#f15bb5;font-size:13px;">🔴 Красный флот</b>
+        <div id="redList"></div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="action-btn btn-dark" id="switchTeamBtn">Сменить команду 🔄</button>
+      <button class="action-btn btn-dark" id="fillBotsBtn">Заполнить ботами 🤖</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">5. Мультиплеер по коду комнаты</div>
+    <div class="net-row">
+      <button class="action-btn btn-primary" id="createRoomBtn">Создать комнату</button>
+      <input type="text" id="roomCodeInput" placeholder="Код комнаты" maxlength="10">
+      <button class="action-btn btn-secondary" id="joinRoomBtn">Войти</button>
+    </div>
+    <div id="statusText">Совет: если играешь один, нажми «Заполнить ботами» и «В бой!»</div>
+  </div>
+
+  <button class="start-big" id="startBattleBtn">🔥 В БОЙ!</button>
+</div>
+
+<div id="battleScreen">
+  <div class="hud-top">
+    <div class="score-pill" id="hudScore">🔵 0 : 0 🔴 (до 3 побед)</div>
+    <button class="exit-btn" id="exitBattleBtn">Меню ✖</button>
+  </div>
+  <canvas id="gameCanvas"></canvas>
+  <div id="joyZone"><div id="joyStick"></div></div>
+  <div class="right-controls">
+    <button class="skill-btn" id="skillBtn">⚡</button>
+    <button class="fire-btn" id="fireBtn">🔥</button>
+  </div>
+</div>
+
+<div id="rotateOverlay">
+  <div class="phone-anim">📱↻</div>
+  <h2 style="font-family:'Orbitron',sans-serif;color:#00f5d4;margin:0 0 8px;">ПОВЕРНИТЕ ЭКРАН</h2>
+  <p style="color:#cde4ff;margin:0;font-size:14px;">Для удобного управления двумя пальцами</p>
+</div>
+
+<div id="roundBanner">
+  <h2 id="bannerTitle" style="font-family:'Orbitron',sans-serif;color:#00f5d4;margin:0 0 8px;">РАУНД ЗАВЕРШЁН</h2>
+  <p id="bannerSub" style="margin:0;color:#fff;font-size:14px;">Следующий раунд...</p>
+</div>
+
+<script>
+const SHIPS = {
+  assault: { name: 'Штурмовик', hp: 110, speed: 4.3, reload: 260, dmg: 18, bSpeed: 9.5, color: '#00f5d4' },
+  tank:    { name: 'Дредноут',  hp: 180, speed: 3.1, reload: 430, dmg: 30, bSpeed: 8.0, color: '#ffd166' },
+  sniper:  { name: 'Снайпер',   hp: 90,  speed: 4.7, reload: 560, dmg: 42, bSpeed: 14.5, color: '#a855f7' },
+  bomber:  { name: 'Подрывник', hp: 120, speed: 3.8, reload: 480, dmg: 14, bSpeed: 8.2, color: '#ff6b6b' }
+};
+
+let teamSize = 1;
+let winRounds = 3;
+let myShip = 'assault';
+let myTeam = 'blue';
+let myId = 'player_local';
+let players = [{ id: myId, name: 'Ты', team: 'blue', ship: 'assault', isBot: false }];
+
+let peer = null;
+let connections = [];
+let hostConn = null;
+let isHost = true;
+
+function updateLobbyUI() {
+  const blueEl = document.getElementById('blueList');
+  const redEl = document.getElementById('redList');
+  blueEl.innerHTML = '';
+  redEl.innerHTML = '';
+
+  ['blue', 'red'].forEach(team => {
+    const list = players.filter(p => p.team === team);
+    const target = team === 'blue' ? blueEl : redEl;
+    for (let i = 0; i < teamSize; i++) {
+      const p = list[i];
+      const div = document.createElement('div');
+      div.className = 'slot';
+      if (p) {
+        div.innerHTML = `<span>${p.name} (${SHIPS[p.ship].name})</span>` + (p.isBot ? `<span style="cursor:pointer;color:#ff6b6b" onclick="removeBot('${p.id}')">✖</span>` : '');
+      } else {
+        div.innerHTML = `<span style="color:#6c7a9c">Пустой слот</span>`;
+      }
+      target.appendChild(div);
+    }
+  });
+}
+
+window.removeBot = function(id) {
+  players = players.filter(p => p.id !== id);
+  updateLobbyUI();
+};
+
+document.querySelectorAll('#modeRow .chip-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#modeRow .chip-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    teamSize = parseInt(btn.dataset.mode, 10);
+    players = players.filter(p => !p.isBot);
+    updateLobbyUI();
+  });
+});
+
+document.querySelectorAll('#roundsRow .chip-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#roundsRow .chip-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    winRounds = parseInt(btn.dataset.win, 10);
+  });
+});
+
+document.querySelectorAll('#shipsGrid .ship-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('#shipsGrid .ship-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    myShip = card.dataset.ship;
+    const me = players.find(p => p.id === myId);
+    if (me) me.ship = myShip;
+    updateLobbyUI();
+    if (!isHost && hostConn && hostConn.open) {
+      hostConn.send({ type: 'updatePlayer', id: myId, ship: myShip, team: myTeam });
+    }
+  });
+});
+
+document.getElementById('switchTeamBtn').addEventListener('click', () => {
+  const nextTeam = myTeam === 'blue' ? 'red' : 'blue';
+  if (players.filter(p => p.team === nextTeam && !p.isBot).length < teamSize) {
+    myTeam = nextTeam;
+    const me = players.find(p => p.id === myId);
+    if (me) me.team = myTeam;
+    updateLobbyUI();
+    if (!isHost && hostConn && hostConn.open) {
+      hostConn.send({ type: 'updatePlayer', id: myId, ship: myShip, team: myTeam });
+    }
+  }
+});
+
+document.getElementById('fillBotsBtn').addEventListener('click', () => {
+  const keys = Object.keys(SHIPS);
+  ['blue', 'red'].forEach(team => {
+    while (players.filter(p => p.team === team).length < teamSize) {
+      const rndShip = keys[Math.floor(Math.random() * keys.length)];
+      players.push({
+        id: 'bot_' + Math.random().toString(36).slice(2, 7),
+        name: 'Бот',
+        team,
+        ship: rndShip,
+        isBot: true
+      });
+    }
+  });
+  updateLobbyUI();
+});
+
+// СЕТЕВОЙ МОДУЛЬ PEERJS С STUN-СЕРВЕРАМИ
+const rtcConfig = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun.yandex.ru:3478' }
+  ]
+};
+
+document.getElementById('createRoomBtn').addEventListener('click', () => {
+  const status = document.getElementById('statusText');
+  if (typeof Peer === 'undefined') {
+    status.textContent = 'Библиотека сети не загрузилась. Проверь интернет или играй с ботами!';
+    return;
+  }
+  const code = 'COSMO' + Math.floor(100 + Math.random() * 900);
+  status.textContent = 'Создаём комнату...';
+  if (peer) peer.destroy();
+  peer = new Peer(code, { config: rtcConfig });
+
+  peer.on('open', id => {
+    isHost = true;
+    myId = id;
+    players[0].id = id;
+    document.getElementById('roomCodeInput').value = id;
+    status.textContent = 'Комната создана! Код: ' + id + ' (отправь друзьям)';
+    updateLobbyUI();
+  });
+
+  peer.on('connection', conn => {
+    connections.push(conn);
+    conn.on('data', data => {
+      if (data.type === 'join') {
+        const joinTeam = players.filter(p => p.team === 'red').length < teamSize ? 'red' : 'blue';
+        players.push({ id: conn.peer, name: 'Игрок', team: joinTeam, ship: data.ship || 'assault', isBot: false });
+        updateLobbyUI();
+        broadcastLobby();
+      } else if (data.type === 'updatePlayer') {
+        const pl = players.find(p => p.id === data.id);
+        if (pl) { pl.ship = data.ship; pl.team = data.team; updateLobbyUI(); broadcastLobby(); }
+      } else if (data.type === 'input') {
+        remoteInputs[conn.peer] = data.input;
+      }
+    });
+  });
+
+  peer.on('error', err => {
+    status.textContent = 'Ошибка сети (' + err.type + '). Попробуй включить/выключить VPN или играй с ботами.';
+  });
+});
+
+function broadcastLobby() {
+  connections.forEach(c => {
+    if (c.open) c.send({ type: 'lobby', players, teamSize, winRounds });
+  });
+}
+
+document.getElementById('joinRoomBtn').addEventListener('click', () => {
+  const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+  const status = document.getElementById('statusText');
+  if (!code) { status.textContent = 'Введи код комнаты!'; return; }
+  if (typeof Peer === 'undefined') { status.textContent = 'Нет доступа к серверу сети.'; return; }
+
+  status.textContent = 'Подключаемся к ' + code + '...';
+  if (peer) peer.destroy();
+  peer = new Peer({ config: rtcConfig });
+
+  peer.on('open', id => {
+    isHost = false;
+    myId = id;
+    hostConn = peer.connect(code);
+    hostConn.on('open', () => {
+      status.textContent = 'Подключено к комнате ' + code + '! Ждём старт хоста...';
+      hostConn.send({ type: 'join', ship: myShip });
+    });
+    hostConn.on('data', data => {
+      if (data.type === 'lobby') {
+        players = data.players;
+        teamSize = data.teamSize;
+        winRounds = data.winRounds;
+        const me = players.find(p => p.id === myId);
+        if (me) myTeam = me.team;
+        updateLobbyUI();
+      } else if (data.type === 'start') {
+        launchBattle(false);
+      } else if (data.type === 'state') {
+        entities = data.entities;
+        bullets = data.bullets;
+        particles = data.particles;
+        scoreBlue = data.scoreBlue;
+        scoreRed = data.scoreRed;
+        updateHud();
+      }
+    });
+  });
+
+  peer.on('error', err => {
+    status.textContent = 'Не удалось войти (' + err.type + '). Проверь код комнаты.';
+  });
+});
+
+// ИГРОВОЙ ДВИЖОК БОЯ
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let running = false;
+let scoreBlue = 0, scoreRed = 0;
+let roundLocked = false;
+let entities = [];
+let bullets = [];
+let asteroids = [];
+let particles = [];
+let stars = [];
+let remoteInputs = {};
+
+const keys = {};
+window.addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'ShiftLeft' || e.code === 'KeyE') triggerSkill(); });
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+// СЕНСОРНЫЙ ДЖОЙСТИК
+let joyVec = { x: 0, y: 0 };
+let fireHeld = false;
+const joyZone = document.getElementById('joyZone');
+const joyStick = document.getElementById('joyStick');
+
+joyZone.addEventListener('touchmove', e => {
+  e.preventDefault();
+  const rect = joyZone.getBoundingClientRect();
+  const t = e.touches[0];
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  let dx = t.clientX - cx;
+  let dy = t.clientY - cy;
+  const dist = Math.hypot(dx, dy);
+  const maxR = 42;
+  if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+  joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+  joyVec = { x: dx / maxR, y: dy / maxR };
+}, { passive: false });
+
+joyZone.addEventListener('touchend', () => {
+  joyStick.style.transform = 'translate(0px, 0px)';
+  joyVec = { x: 0, y: 0 };
+});
+
+const fireBtn = document.getElementById('fireBtn');
+fireBtn.addEventListener('touchstart', e => { e.preventDefault(); fireHeld = true; });
+fireBtn.addEventListener('touchend', () => { fireHeld = false; });
+fireBtn.addEventListener('mousedown', () => { fireHeld = true; });
+window.addEventListener('mouseup', () => { fireHeld = false; });
+
+document.getElementById('skillBtn').addEventListener('touchstart', e => { e.preventDefault(); triggerSkill(); });
+document.getElementById('skillBtn').addEventListener('click', () => { triggerSkill(); });
+
+function triggerSkill() {
+  if (!running || roundLocked) return;
+  if (!isHost && hostConn && hostConn.open) {
+    hostConn.send({ type: 'input', input: { x: joyVec.x, y: joyVec.y, fire: fireHeld, skill: true } });
+    return;
+  }
+  const me = entities.find(e => e.id === myId);
+  if (me && me.hp > 0) activateShipSkill(me);
+}
+
+function activateShipSkill(ent) {
+  const now = Date.now();
+  if (now - ent.lastSkill < 5000) return;
+  ent.lastSkill = now;
+  if (ent.ship === 'assault') {
+    ent.x += Math.cos(ent.angle) * 115;
+    ent.y += Math.sin(ent.angle) * 115;
+    ent.shieldUntil = now + 500;
+  } else if (ent.ship === 'tank') {
+    ent.shieldUntil = now + 3500;
+  } else if (ent.ship === 'sniper') {
+    bullets.push({ x: ent.x, y: ent.y, vx: Math.cos(ent.angle)*20, vy: Math.sin(ent.angle)*20, team: ent.team, dmg: 75, r: 7, color: '#e0aaff', life: 70 });
+  } else if (ent.ship === 'bomber') {
+    for (let i = -1; i <= 1; i++) {
+      bullets.push({ x: ent.x - Math.cos(ent.angle)*25 + i*18, y: ent.y - Math.sin(ent.angle)*25 + i*18, vx: 0, vy: 0, team: ent.team, dmg: 45, r: 10, color: '#ff5400', life: 450 });
+    }
+  }
+}
+
+document.getElementById('startBattleBtn').addEventListener('click', () => {
+  if (players.filter(p => p.team === 'red').length === 0) {
+    document.getElementById('fillBotsBtn').click();
+  }
+  if (isHost) {
+    connections.forEach(c => { if (c.open) c.send({ type: 'start' }); });
+  }
+  launchBattle(true);
+});
+
+function launchBattle(showRotate) {
+  document.body.classList.add('in-battle');
+  document.getElementById('lobbyScreen').style.display = 'none';
+  document.getElementById('battleScreen').style.display = 'block';
+
+  try {
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock('landscape').catch(() => {});
+    }
+  } catch (e) {}
+
+  if (showRotate && window.innerHeight > window.innerWidth) {
+    const ov = document.getElementById('rotateOverlay');
+    ov.style.display = 'flex';
+    setTimeout(() => { ov.style.display = 'none'; resizeCanvas(); }, 2500);
+  }
+
+  resizeCanvas();
+  scoreBlue = 0;
+  scoreRed = 0;
+  initStars();
+  startRound();
+  running = true;
+  requestAnimationFrame(gameLoop);
+}
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+
+function initStars() {
+  stars = [];
+  for (let i = 0; i < 85; i++) {
+    stars.push({ x: Math.random() * 1600, y: Math.random() * 900, r: Math.random() * 2 + 0.5, a: Math.random() });
+  }
+}
+
+function startRound() {
+  roundLocked = false;
+  document.getElementById('roundBanner').style.display = 'none';
+  bullets = [];
+  particles = [];
+  const W = Math.max(canvas.width, 700);
+  const H = Math.max(canvas.height, 360);
+
+  asteroids = [
+    { x: W * 0.35, y: H * 0.32, r: 28 },
+    { x: W * 0.65, y: H * 0.68, r: 30 },
+    { x: W * 0.5,  y: H * 0.5,  r: 22 }
+  ];
+
+  entities = players.map((p, idx) => {
+    const st = SHIPS[p.ship];
+    const isBlue = p.team === 'blue';
+    return {
+      id: p.id,
+      name: p.name,
+      team: p.team,
+      ship: p.ship,
+      isBot: p.isBot,
+      x: isBlue ? 90 : W - 90,
+      y: (H / (teamSize + 1)) * ((idx % teamSize) + 1),
+      angle: isBlue ? 0 : Math.PI,
+      hp: st.hp,
+      maxHp: st.hp,
+      lastShot: 0,
+      lastSkill: 0,
+      shieldUntil: 0
+    };
+  });
+  updateHud();
+}
+
+function updateHud() {
+  document.getElementById('hudScore').textContent = `🔵 ${scoreBlue} : ${scoreRed} 🔴 (до ${winRounds} побед)`;
+}
+
+document.getElementById('exitBattleBtn').addEventListener('click', () => {
+  running = false;
+  document.body.classList.remove('in-battle');
+  document.getElementById('battleScreen').style.display = 'none';
+  document.getElementById('lobbyScreen').style.display = 'flex';
+  try {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+});
+
+function shoot(ent) {
+  const now = Date.now();
+  const st = SHIPS[ent.ship];
+  if (now - ent.lastShot < st.reload) return;
+  ent.lastShot = now;
+
+  if (ent.ship === 'bomber') {
+    [-0.22, 0, 0.22].forEach(off => {
+      const a = ent.angle + off;
+      bullets.push({ x: ent.x, y: ent.y, vx: Math.cos(a)*st.bSpeed, vy: Math.sin(a)*st.bSpeed, team: ent.team, dmg: st.dmg, r: 4, color: st.color, life: 65 });
+    });
+  } else {
+    bullets.push({ x: ent.x, y: ent.y, vx: Math.cos(ent.angle)*st.bSpeed, vy: Math.sin(ent.angle)*st.bSpeed, team: ent.team, dmg: st.dmg, r: ent.ship === 'tank' ? 6 : 4, color: st.color, life: 75 });
+  }
+}
+
+function gameLoop() {
+  if (!running) return;
+  const W = canvas.width;
+  const H = canvas.height;
+  const now = Date.now();
+
+  if (isHost && !roundLocked) {
+    entities.forEach(ent => {
+      if (ent.hp <= 0) return;
+      const st = SHIPS[ent.ship];
+      let mx = 0, my = 0, wantFire = false;
+
+      if (ent.id === myId) {
+        mx = joyVec.x;
+        my = joyVec.y;
+        if (keys['KeyW'] || keys['ArrowUp']) my = -1;
+        if (keys['KeyS'] || keys['ArrowDown']) my = 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) mx = -1;
+        if (keys['KeyD'] || keys['ArrowRight']) mx = 1;
+        wantFire = fireHeld || keys['Space'];
+      } else if (ent.isBot) {
+        const enemies = entities.filter(e => e.team !== ent.team && e.hp > 0);
+        if (enemies.length > 0) {
+          const target = enemies[0];
+          const dx = target.x - ent.x;
+          const dy = target.y - ent.y;
+          const dist = Math.hypot(dx, dy);
+          ent.angle = Math.atan2(dy, dx);
+          if (dist > 190) { mx = Math.cos(ent.angle) * 0.85; my = Math.sin(ent.angle) * 0.85; }
+          else { mx = -Math.sin(ent.angle) * 0.6; my = Math.cos(ent.angle) * 0.6; }
+          wantFire = true;
+          if (dist < 240 && Math.random() < 0.015) activateShipSkill(ent);
+        }
+      } else if (remoteInputs[ent.id]) {
+        const ri = remoteInputs[ent.id];
+        mx = ri.x; my = ri.y; wantFire = ri.fire;
+        if (ri.skill) { activateShipSkill(ent); ri.skill = false; }
+      }
+
+      if (Math.hypot(mx, my) > 0.1) {
+        ent.x += mx * st.speed;
+        ent.y += my * st.speed;
+        if (!ent.isBot) ent.angle = Math.atan2(my, mx);
+      }
+
+      ent.x = Math.max(24, Math.min(W - 24, ent.x));
+      ent.y = Math.max(45, Math.min(H - 24, ent.y));
+
+      if (wantFire) shoot(ent);
+    });
+
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      b.x += b.vx;
+      b.y += b.vy;
+      b.life--;
+
+      let hit = b.life <= 0 || b.x < 0 || b.x > W || b.y < 0 || b.y > H;
+      if (!hit) {
+        for (const ast of asteroids) {
+          if (Math.hypot(b.x - ast.x, b.y - ast.y) < ast.r + b.r) { hit = true; break; }
+        }
+      }
+      if (!hit) {
+        for (const ent of entities) {
+          if (ent.hp > 0 && ent.team !== b.team && Math.hypot(b.x - ent.x, b.y - ent.y) < 20 + b.r) {
+            if (now > ent.shieldUntil) {
+              ent.hp = Math.max(0, ent.hp - b.dmg);
+              for (let k = 0; k < 8; k++) {
+                particles.push({ x: b.x, y: b.y, vx: (Math.random()-0.5)*6, vy: (Math.random()-0.5)*6, color: b.color, life: 18 });
+              }
+            }
+            hit = true;
+            break;
+          }
+        }
+      }
+      if (hit) bullets.splice(i, 1);
+    }
+
+    const blueAlive = entities.some(e => e.team === 'blue' && e.hp > 0);
+    const redAlive = entities.some(e => e.team === 'red' && e.hp > 0);
+    if (!blueAlive || !redAlive) {
+      roundLocked = true;
+      if (blueAlive) scoreBlue++; else scoreRed++;
+      updateHud();
+      const banner = document.getElementById('roundBanner');
+      const bTitle = document.getElementById('bannerTitle');
+      const bSub = document.getElementById('bannerSub');
+      banner.style.display = 'block';
+
+      if (scoreBlue >= winRounds || scoreRed >= winRounds) {
+        bTitle.textContent = scoreBlue >= winRounds ? '🏆 ПОБЕДА СИНЕГО ФЛОТА!' : '🏆 ПОБЕДА КРАСНОГО ФЛОТА!';
+        bSub.textContent = 'Новый матч начнётся через 3 секунды...';
+        setTimeout(() => { scoreBlue = 0; scoreRed = 0; startRound(); }, 3200);
+      } else {
+        bTitle.textContent = blueAlive ? '🔵 РАУНД ЗА СИНИМИ!' : '🔴 РАУНД ЗА КРАСНЫМИ!';
+        bSub.textContent = 'Следующий раунд через 2.5 секунды...';
+        setTimeout(() => { startRound(); }, 2500);
+      }
+    }
+
+    connections.forEach(c => {
+      if (c.open) c.send({ type: 'state', entities, bullets, particles, scoreBlue, scoreRed });
+    });
+  } else if (!isHost && hostConn && hostConn.open) {
+    hostConn.send({ type: 'input', input: { x: joyVec.x, y: joyVec.y, fire: fireHeld, skill: false } });
+  }
+
+  // ОТРИСОВКА
+  ctx.fillStyle = '#050816';
+  ctx.fillRect(0, 0, W, H);
+
+  stars.forEach(s => {
+    ctx.fillStyle = `rgba(200, 230, 255, ${0.3 + s.a * 0.7})`;
+    ctx.beginPath();
+    ctx.arc(s.x % W, s.y % H, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Сетка арены
+  ctx.strokeStyle = 'rgba(0, 245, 212, 0.06)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  asteroids.forEach(ast => {
+    ctx.fillStyle = '#2b344d';
+    ctx.strokeStyle = '#5c6b94';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(ast.x, ast.y, ast.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  bullets.forEach(b => {
+    ctx.fillStyle = b.color;
+    ctx.shadowColor = b.color;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+
+  entities.forEach(ent => {
+    if (ent.hp <= 0) return;
+    const isBlue = ent.team === 'blue';
+    const col = isBlue ? '#00bbf9' : '#f15bb5';
+
+    ctx.save();
+    ctx.translate(ent.x, ent.y);
+    ctx.rotate(ent.angle);
+
+    ctx.fillStyle = col;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.moveTo(20, 0);
+    ctx.lineTo(-14, -13);
+    ctx.lineTo(-8, 0);
+    ctx.lineTo(-14, 13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    if (now < ent.shieldUntil) {
+      ctx.strokeStyle = '#00f5d4';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Полоска HP
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(ent.x - 20, ent.y - 28, 40, 5);
+    ctx.fillStyle = isBlue ? '#00f5d4' : '#ff5d8f';
+    ctx.fillRect(ent.x - 20, ent.y - 28, 40 * (ent.hp / ent.maxHp), 5);
+  });
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.life--;
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x, pt.y, 3, 3);
+    if (pt.life <= 0) particles.splice(i, 1);
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+updateLobbyUI();
+</script>
+</body>
+</html>
